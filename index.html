@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Katapult Verse - Title Generator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* Use Inter font */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #111827; /* bg-gray-900 */
+        }
+        
+        /* Custom styles for form inputs - REWRITTEN FOR VISIBILITY */
+        .form-input {
+            width: 100%;
+            padding: 0.75rem; /* 12px */
+            background-color: #374151; /* bg-gray-700 */
+            border: 1px solid #4B5563; /* border-gray-600 */
+            color: #FFFFFF !important; /* text-white, !important to be sure */
+            border-radius: 0.5rem; /* rounded-lg */
+            transition: all 0.2s ease-in-out;
+            -webkit-appearance: none; /* Fix for iOS */
+           -moz-appearance: none;
+                appearance: none;
+        }
+        .form-input::placeholder {
+            color: #9CA3AF; /* placeholder-gray-400 */
+        }
+        .form-input:focus {
+            outline: none;
+            border-color: #F97316; /* focus:border-transparent */
+            box-shadow: 0 0 0 2px #F97316; /* focus:ring-2 focus:ring-orange-500 */
+        }
+        /* Fix for text area color */
+        textarea.form-input {
+            color: #FFFFFF !important;
+        }
+
+        .form-label {
+            @apply block text-sm font-medium text-gray-300 mb-1;
+        }
+
+        /* Base button style */
+        .btn {
+            @apply font-bold py-3 px-6 rounded-lg transition-all duration-200 ease-in-out shadow-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-900;
+        }
+
+        /* Primary button style */
+        .btn-primary {
+            @apply bg-orange-600 text-white hover:bg-orange-700 focus:ring-orange-500;
+        }
+        
+        /* Secondary button style */
+        .btn-secondary {
+            @apply bg-gray-600 text-white hover:bg-gray-700 focus:ring-gray-500;
+        }
+
+        /* Simple CSS loader */
+        .loader {
+            border: 4px solid #4B5563; /* border-gray-600 */
+            border-top: 4px solid #F97316; /* border-top-orange-500 */
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 2rem auto;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Header gradient */
+        .header-gradient {
+            background: linear-gradient(to right, #F97316, #000000);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+    </style>
+</head>
+<body class="text-gray-200">
+
+    <!-- Password Protection Overlay -->
+    <div id="password-overlay" class="fixed inset-0 bg-gray-900 bg-opacity-95 flex items-center justify-center z-50">
+        <div class="bg-gray-800 p-8 rounded-2xl shadow-2xl w-full max-w-sm text-center">
+            <!-- Header -->
+            <div class="mb-6">
+                <h1 class="header-gradient text-4xl font-extrabold mb-1">Katapult Verse</h1>
+                <p class="text-lg font-semibold text-white">Product Title Generator</p>
+            </div>
+            
+            <p class="text-gray-300 mb-4">Please enter the password to access the tool.</p>
+            <input type="password" id="password-input" class="form-input text-center" placeholder="Password">
+            <p id="password-error" class="text-red-400 text-sm mt-2 hidden">Incorrect password. Please try again.</p>
+            <button id="password-submit" class="btn btn-primary w-full mt-4">Unlock</button>
+        </div>
+    </div>
+
+    <!-- Main App Content -->
+    <div id="main-content" class="hidden min-h-screen p-4 md:p-8">
+        <div class="max-w-3xl mx-auto">
+            
+            <!-- Header -->
+            <div class="text-center mb-8">
+                <h1 class="header-gradient text-5xl font-extrabold mb-2">Katapult Verse</h1>
+                <p class="text-2xl font-semibold text-white">Product Title Generator</p>
+            </div>
+
+            <!-- ========= PAGE 1: CORE INFO ========= -->
+            <div id="page-1" class="bg-gray-800 p-6 md:p-8 rounded-2xl shadow-2xl space-y-6">
+                <h3 class="text-2xl font-bold text-white mb-6">Step 1: Enter Product Details</h3>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label for="brand-name" class="form-label">Brand Name</label>
+                        <input type="text" id="brand-name" class="form-input" placeholder="e.g., Sony, Apple, Samsung">
+                    </div>
+                    <div>
+                        <label for="model-name" class="form-label">Model Name / Number</label>
+                        <input type="text" id="model-name" class="form-input" placeholder="e.g., WH-1000XM5, iPhone 15 Pro">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="category" class="form-label">Category / Sub-Category</label>
+                    <input type="text" id="category" class="form-input" placeholder="e.g., ANC Wireless Earbuds, 4K Smart TV">
+                </div>
+
+                <div>
+                    <label for="core-offering" class="form-label">Core Offering (Max 30 Chars)</label>
+                    <input type="text" id="core-offering" class="form-input" placeholder="e.g., Best Noise Cancellation, Budget Gaming" maxlength="30">
+                </div>
+
+                <div class="space-y-4">
+                    <label class="form-label">Closest Competitor Product URLs</label>
+                    <input type="url" id="competitor-url-1" class="form-input" placeholder="Competitor URL 1 (e.g., Amazon, Flipkart)">
+                    <input type="url" id="competitor-url-2" class="form-input" placeholder="Competitor URL 2 (e.g., Amazon, Flipkart)">
+                </div>
+
+                <div class="text-right">
+                    <!-- UPDATED: Added classes for bigger, bolder button -->
+                    <button id="btn-page-1-next" class="btn btn-primary text-lg font-bold py-4">Next: Add Specs</button>
+                </div>
+            </div>
+
+            <!-- ========= PAGE 2: SPECS ========= -->
+            <div id="page-2" class="hidden bg-gray-800 p-6 md:p-8 rounded-2xl shadow-2xl space-y-6">
+                <h3 class="text-2xl font-bold text-white mb-6">Step 2: Define Key Specs</h3>
+                
+                <!-- Specs Loader -->
+                <div id="specs-loader" class="text-center py-8 hidden">
+                    <div class="loader"></div>
+                    <p class="text-gray-300">Analyzing category and competitors...</p>
+                    <p class="text-gray-400 text-sm">Generating relevant spec fields for you.</p>
+                </div>
+
+                <!-- Dynamic Specs Grid -->
+                <div id="specs-grid" class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-5">
+                    <!-- Dynamic spec fields 1-12 will be injected here -->
+                </div>
+
+                <!-- Additional Specs -->
+                <div id="additional-specs-container" class="hidden pt-6 border-t border-gray-700 space-y-5">
+                    <!-- UPDATED: Changed section title and labels -->
+                    <h4 class="text-lg font-semibold text-white">Variants & Other Specs</h4>
+                    <p class="text-gray-400 text-sm">Add your product's specific variants below.</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label for="variant-color" class="form-label">Color</label>
+                            <input type="text" id="variant-color" class="form-input" placeholder="e.g., Mystic Blue, Space Black">
+                        </div>
+                        <div>
+                            <label for="variant-size" class="form-label">Size / Storage</label>
+                            <input type="text" id="variant-size" class="form-input" placeholder="e.g., Large, 128GB, 6-Pack">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Page 2 Navigation -->
+                <div id="specs-navigation" class="hidden flex flex-col sm:flex-row justify-between gap-4 pt-4 border-t border-gray-700">
+                    <button id="btn-page-2-back" class="btn btn-secondary">Back to Details</button>
+                    <button id="btn-generate" class="btn btn-primary">Generate Titles</button>
+                </div>
+            </div>
+
+            <!-- ========= PAGE 3: OUTPUT ========= -->
+            <div id="page-3" class="hidden bg-gray-800 p-6 md:p-8 rounded-2xl shadow-2xl">
+                <h3 class="text-2xl font-bold text-white mb-6">Step 3: Generated Titles</h3>
+                
+                <!-- Loader -->
+                <div id="loader" class="loader"></div>
+
+                <!-- Results -->
+                <div id="results" class="hidden space-y-8">
+                    
+                    <!-- Mobile Title -->
+                    <div>
+                        <label class="form-label">Optimized Mobile Title (Under 70 Chars)</label>
+                        <div class="flex items-center gap-4">
+                            <div id="mobile-title" class="flex-grow p-4 bg-gray-700 rounded-lg text-gray-300 font-medium"></div>
+                            <div class="relative flex-shrink-0">
+                                <button id="btn-copy-mobile" class="btn btn-secondary py-2 px-4 text-sm">Copy</button>
+                                <span id="copy-success-mobile" class="absolute left-full ml-4 top-1/2 -translate-y-1/2 text-green-400 font-medium hidden">Copied!</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Title 1 -->
+                    <div>
+                        <div class="flex justify-between items-center mb-1">
+                            <label for="generated-title-1" class="form-label">Full Title (Option 1)</label>
+                            <span id="char-count-1" class="text-sm font-medium text-gray-400">0 Characters</span>
+                        </div>
+                        <textarea id="generated-title-1" class="form-input w-full" rows="3" readonly></textarea>
+                        <p id="title-warning-1" class="text-yellow-400 text-sm mt-2 hidden"></p>
+                        <div class="text-right mt-2 relative">
+                            <button id="btn-copy-1" class="btn btn-primary py-2 px-4 text-sm">Copy Option 1</button>
+                            <span id="copy-success-1" class="absolute right-0 top-full mt-2 text-green-400 font-medium hidden">Copied!</span>
+                        </div>
+                    </div>
+
+                    <!-- Title 2 -->
+                    <div>
+                        <div class="flex justify-between items-center mb-1">
+                            <label for="generated-title-2" class="form-label">Full Title (Option 2)</label>
+                            <span id="char-count-2" class="text-sm font-medium text-gray-400">0 Characters</span>
+                        </div>
+                        <textarea id="generated-title-2" class="form-input w-full" rows="3" readonly></textarea>
+                        <p id="title-warning-2" class="text-yellow-400 text-sm mt-2 hidden"></p>
+                        <div class="text-right mt-2 relative">
+                            <button id="btn-copy-2" class="btn btn-primary py-2 px-4 text-sm">Copy Option 2</button>
+                            <span id="copy-success-2" class="absolute right-0 top-full mt-2 text-green-400 font-medium hidden">Copied!</span>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row justify-between gap-4 pt-4 border-t border-gray-700">
+                        <button id="btn-page-3-back" class="btn btn-secondary">Edit Specs</button>
+                        <!-- Main copy button removed, replaced by individual ones -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        // --- App State ---
+        const appState = {
+            brand: '',
+            model: '',
+            category: '',
+            offering: '',
+            url1: '',
+            url2: ''
+        };
+
+        // --- Password Protection ---
+        const passwordOverlay = document.getElementById('password-overlay');
+        const mainContent = document.getElementById('main-content');
+        const passwordInput = document.getElementById('password-input');
+        const passwordSubmit = document.getElementById('password-submit');
+        const passwordError = document.getElementById('password-error');
+        const correctPassword = 'Katapult@Verse';
+
+        passwordSubmit.addEventListener('click', checkPassword);
+        passwordInput.addEventListener('keyup', (e) => {
+            if (e.key === 'Enter') {
+                checkPassword();
+            }
+        });
+
+        function checkPassword() {
+            if (passwordInput.value === correctPassword) {
+                passwordOverlay.classList.add('hidden');
+                mainContent.classList.remove('hidden');
+            } else {
+                passwordError.classList.remove('hidden');
+                passwordInput.value = '';
+            }
+        }
+
+        // --- Page Elements ---
+        const page1 = document.getElementById('page-1');
+        const page2 = document.getElementById('page-2');
+        const page3 = document.getElementById('page-3');
+
+        // Page 1 Elements
+        const btnPage1Next = document.getElementById('btn-page-1-next');
+        const brandInput = document.getElementById('brand-name');
+        const modelInput = document.getElementById('model-name');
+        const categoryInput = document.getElementById('category');
+        const offeringInput = document.getElementById('core-offering');
+        const url1Input = document.getElementById('competitor-url-1');
+        const url2Input = document.getElementById('competitor-url-2');
+
+        // Page 2 Elements
+        const btnPage2Back = document.getElementById('btn-page-2-back');
+        const btnGenerate = document.getElementById('btn-generate');
+        const variantColorInput = document.getElementById('variant-color');
+        const variantSizeInput = document.getElementById('variant-size');
+
+        // Page 3 Elements
+        const btnPage3Back = document.getElementById('btn-page-3-back');
+        
+        const loader = document.getElementById('loader');
+        const results = document.getElementById('results');
+        
+        // Updated Page 3 Elements
+        const mobileTitle = document.getElementById('mobile-title');
+        const generatedTitle1 = document.getElementById('generated-title-1');
+        const charCount1 = document.getElementById('char-count-1');
+        const titleWarning1 = document.getElementById('title-warning-1');
+        const generatedTitle2 = document.getElementById('generated-title-2');
+        const charCount2 = document.getElementById('char-count-2');
+        const titleWarning2 = document.getElementById('title-warning-2');
+
+        const btnCopy1 = document.getElementById('btn-copy-1');
+        const copySuccess1 = document.getElementById('copy-success-1');
+        const btnCopy2 = document.getElementById('btn-copy-2');
+        const copySuccess2 = document.getElementById('copy-success-2');
+        const btnCopyMobile = document.getElementById('btn-copy-mobile');
+        const copySuccessMobile = document.getElementById('copy-success-mobile');
+
+        // New Page 2 Elements
+        const specsLoader = document.getElementById('specs-loader');
+        const specsGrid = document.getElementById('specs-grid');
+        const additionalSpecsContainer = document.getElementById('additional-specs-container');
+        const specsNavigation = document.getElementById('specs-navigation');
+
+
+        // --- Page Navigation ---
+        btnPage1Next.addEventListener('click', async () => {
+            // Save state
+            appState.brand = brandInput.value.trim();
+            appState.model = modelInput.value.trim();
+            appState.category = categoryInput.value.trim();
+            appState.offering = offeringInput.value.trim();
+            appState.url1 = url1Input.value.trim();
+            appState.url2 = url2Input.value.trim();
+
+            if (!appState.brand || !appState.model || !appState.category) {
+                alert("Please fill in Brand, Model, and Category before proceeding.");
+                return;
+            }
+
+            // Show Page 2 and hide Page 1
+            page1.classList.add('hidden');
+            page2.classList.remove('hidden');
+            page3.classList.add('hidden');
+            
+            // Show loader, hide inputs
+            specsLoader.classList.remove('hidden');
+            specsGrid.classList.add('hidden');
+            additionalSpecsContainer.classList.add('hidden');
+            specsNavigation.classList.add('hidden');
+
+            // Call AI for specs
+            try {
+                const specs = await callGeminiForSpecs(appState.category, appState.url1, appState.url2);
+                populateSpecsGrid(specs);
+                
+                // Show inputs, hide loader
+                specsLoader.classList.add('hidden');
+                specsGrid.classList.remove('hidden');
+                additionalSpecsContainer.classList.remove('hidden');
+                specsNavigation.classList.remove('hidden');
+
+            } catch (error) {
+                console.error("Error fetching specs:", error);
+                specsLoader.classList.add('hidden');
+                // Even on error, show the navigation so user isn't stuck
+                additionalSpecsContainer.classList.remove('hidden');
+                specsNavigation.classList.add('hidden');
+                alert(`Error generating spec suggestions: ${error.message}\n\nPlease fill in specs manually.`);
+                // Populate with 12 empty fields as a fallback
+                const fallbackSpecs = Array(12).fill("Key Spec");
+                populateSpecsGrid(fallbackSpecs, true); // true = use placeholder
+                specsGrid.classList.remove('hidden');
+            }
+        });
+
+        btnPage2Back.addEventListener('click', () => {
+            page1.classList.remove('hidden');
+            page2.classList.add('hidden');
+            page3.classList.add('hidden');
+        });
+
+        btnPage3Back.addEventListener('click', () => {
+            page1.classList.add('hidden');
+            page2.classList.remove('hidden');
+            page3.classList.add('hidden');
+            
+            // Hide results, show loader (in case user clicks 'Generate' again)
+            results.classList.add('hidden');
+            loader.classList.remove('hidden'); // This is on page 3
+        });
+
+        // --- Page 2 Logic: Dynamic Specs ---
+
+        function populateSpecsGrid(specsArray, useAsPlaceholder = false) {
+            specsGrid.innerHTML = ''; // Clear existing specs
+            if (!Array.isArray(specsArray) || specsArray.length === 0) {
+                specsArray = Array(12).fill("Key Spec");
+                useAsPlaceholder = true;
+            }
+            
+            // Ensure we have exactly 12 specs
+            if (specsArray.length < 12) {
+                const diff = 12 - specsArray.length;
+                for (let i = 0; i < diff; i++) {
+                    specsArray.push(`Other Spec ${i+1}`);
+                }
+            } else if (specsArray.length > 12) {
+                specsArray = specsArray.slice(0, 12);
+            }
+
+            specsArray.forEach((specName, index) => {
+                const i = index + 1;
+                const div = document.createElement('div');
+                div.innerHTML = `
+                    <label for="spec-input-${i}" id="spec-label-${i}" class="form-label">${specName}</label>
+                    <input type="text" id="spec-input-${i}" class="form-input" placeholder="${useAsPlaceholder ? specName : 'Enter value...'}">
+                `;
+                specsGrid.appendChild(div);
+            });
+        }
+
+
+        // --- Page 3 Logic: Generation ---
+        btnGenerate.addEventListener('click', async () => {
+            // Show Page 3
+            page1.classList.add('hidden');
+            page2.classList.add('hidden');
+            page3.classList.remove('hidden');
+
+            // Show loader, hide results
+            loader.classList.remove('hidden');
+            results.classList.add('hidden');
+
+            // Get all specs from the form, including the 12 dynamic ones
+            const keySpecs = [];
+            for (let i = 1; i <= 12; i++) {
+                const labelEl = document.getElementById(`spec-label-${i}`);
+                const inputEl = document.getElementById(`spec-input-${i}`);
+                
+                // Check if elements exist before accessing properties
+                if (labelEl && inputEl) {
+                    const label = labelEl.textContent;
+                    const value = inputEl.value;
+                    if (value) {
+                        keySpecs.push(`${label}: ${value}`);
+                    }
+                }
+            }
+
+            // Get the specific variant specs
+            const color = variantColorInput.value.trim();
+            const size = variantSizeInput.value.trim();
+            if (color) {
+                keySpecs.push(`Color: ${color}`); // Add as-is, AI will format
+            }
+            if (size) {
+                keySpecs.push(`Size: ${size}`); // Add as-is, AI will format
+            }
+
+            // Construct the prompts for the Gemini API
+            const systemPrompt = `You are "Katapult Verse," an expert e-commerce and SEO specialist. Your job is to create product titles for Amazon/Flipkart based on user inputs. You must follow these strict rules:
+
+1.  **STRATEGIC ANALYSIS (CRITICAL):**
+    * **Scan Competitor URLs:** You MUST analyze the live content of the 'Competitor URLs' to see what specs they highlight (e.1., they might push "Total Playtime").
+    * **Find the Advantage:** You MUST compare the 'Key Specs List' from the user against your analysis of the competitors. Identify the user's *true* advantage.
+    * **Example Strategy:** If competitors highlight "40Hr Total Playtime" but the user's product has "10Hr Single Charge Playtime" (which is better than competitors), you MUST prioritize "10Hr Single Charge Playtime" as the Strongest Spec, even if the competitor focuses on a different metric. The 'Core Offering' is a strong hint for this.
+
+2.  **SPEC REPHRASING (CRITICAL):**
+    * You MUST rewrite the user's raw 'Key Specs List' (e.g., "Latency: 40ms", "10mm", "IPX5", "Color: Mystic Blue") into customer-friendly, SEO-friendly phrases (e.g., "40ms Low Latency Mode", "10mm Bass Drivers", "IPX5 Water Resistant", "Mystic Blue").
+    * Do this for ALL specs used in the titles.
+
+3.  **TITLE CASE (CRITICAL):**
+    * All three generated titles (title1, title2, mobileTitle) MUST be in **Title Case**. For example: "New Wireless Earbuds with Long Battery Life", NOT "new wireless earbuds...".
+
+4.  **FULL TITLE RULES (title1, title2):**
+    * The full titles MUST be between 160 and 200 characters.
+    * They MUST follow this structure: [Brand] [Model] [Category] | [Strongest Spec 1] | [Strongest Spec 2] | [Other Spec 3], [Other Spec 4], [Other Spec 5], [Other Spec...], ([Variant 1], [Variant 2]).
+    * **Separators:** Use a pipe "|" separator after the Category and between the top 1-2 strongest specs. Use commas "," for all other specs.
+    * **Variants:** Use parentheses "()" *only* for variants (like Color, Size, Storage) at the very end. The AI must identify these from the specs list (e.g., from "Color: Mystic Blue", "Size: Large").
+
+5.  **MOBILE TITLE RULE (mobileTitle):**
+    * This title MUST be *under* 70 characters.
+    * It MUST contain the [Brand], [Model], and the #1 strongest, rephrased USP.
+    * Example: "Sony Bravia X90L | Best for PS5 Gaming"
+
+6.  **OUTPUT FORMAT:**
+    * You MUST return a single, valid JSON object.
+    * Do not add \`\`\`json, \`\`\`, or any other text. Your entire response must be the JSON object itself.
+    * **JSON Structure:**
+        {
+          "title1": "Primary 160-200 char title following all rules.",
+          "title2": "Alternative 160-200 char title, also following all rules (e.g., slightly different spec order or wording).",
+          "mobileTitle": "Optimized <70 char mobile title."
+        }`;
+
+            const userQuery = `Generate the titles for this product:
+-   Brand: ${appState.brand}
+-   Model: ${appState.model}
+-   Category: ${appState.category}
+-   Core Offering: ${appState.offering}
+-   Competitor 1: ${appState.url1}
+-   Competitor 2: ${appState.url2}
+-   Key Specs List: ${keySpecs.join(', ')} 
+`;
+
+            try {
+                const { text } = await callGeminiAPI(systemPrompt, userQuery);
+                
+                // Parse the JSON response
+                let responseJson;
+                try {
+                    // Clean potential markdown artifacts
+                    const cleanText = text.replace(/^```json\n/, '').replace(/\n```$/, '').trim();
+                    responseJson = JSON.parse(cleanText);
+                } catch (e) {
+                    console.error("Failed to parse JSON response:", e, "Raw text:", text);
+                    throw new Error("AI returned an invalid format. Please try again.");
+                }
+
+                // Display results
+                loader.classList.add('hidden');
+                results.classList.remove('hidden');
+
+                // Populate all three title fields
+                mobileTitle.textContent = responseJson.mobileTitle || "Error: No mobile title";
+                
+                generatedTitle1.value = responseJson.title1 || "Error: No title 1";
+                const len1 = generatedTitle1.value.length;
+                charCount1.textContent = `${len1} Characters`;
+                
+                generatedTitle2.value = responseJson.title2 || "Error: No title 2";
+                const len2 = generatedTitle2.value.length;
+                charCount2.textContent = `${len2} Characters`;
+
+
+                // Show warnings for Title 1
+                if (len1 > 200) {
+                    titleWarning1.textContent = 'Warning: Title is over 200 characters.';
+                    titleWarning1.classList.remove('hidden');
+                } else if (len1 < 160) {
+                    titleWarning1.textContent = 'Warning: Title is under 160 characters.';
+                    titleWarning1.classList.remove('hidden');
+                } else {
+                    titleWarning1.classList.add('hidden');
+                }
+                
+                // Show warnings for Title 2
+                if (len2 > 200) {
+                    titleWarning2.textContent = 'Warning: Title is over 200 characters.';
+                    titleWarning2.classList.remove('hidden');
+                } else if (len2 < 160) {
+                    titleWarning2.textContent = 'Warning: Title is under 160 characters.';
+                    titleWarning2.classList.remove('hidden');
+                } else {
+                    titleWarning2.classList.add('hidden');
+                }
+
+            } catch (error) {
+                console.error("Error calling Gemini API:", error);
+                loader.classList.add('hidden');
+
+                // Make sure results are shown even on error, to display the error
+                results.classList.remove('hidden'); 
+                
+                // Display error in all fields
+                mobileTitle.textContent = "Error";
+                generatedTitle1.value = `Error generating title: ${error.message}`;
+                charCount1.textContent = "Error";
+                generatedTitle2.value = `Error generating title: ${error.message}`;
+                charCount2.textContent = "Error";
+            }
+        });
+
+        // --- Helper: Copy to Clipboard ---
+        function copyText(element, successElement) {
+            let textToCopy;
+            // Check if it's an input/textarea or a div/span
+            if (element.value !== undefined) {
+                textToCopy = element.value;
+            } else {
+                textToCopy = element.textContent;
+            }
+            
+            // Use execCommand for iframe compatibility
+            const textarea = document.createElement('textarea');
+            textarea.value = textToCopy;
+            textarea.style.position = 'absolute';
+            textarea.style.left = '-9999px'; // Move it off-screen
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                successElement.classList.remove('hidden');
+                setTimeout(() => successElement.classList.add('hidden'), 2000);
+            } catch (err) {
+                console.error('Failed to copy text: ', err);
+            }
+            document.body.removeChild(textarea);
+        }
+
+        // Add event listeners for all copy buttons
+        btnCopy1.addEventListener('click', () => copyText(generatedTitle1, copySuccess1));
+        btnCopy2.addEventListener('click', () => copyText(generatedTitle2, copySuccess2));
+        btnCopyMobile.addEventListener('click', () => copyText(mobileTitle, copySuccessMobile));
+
+
+        // --- Helper: Gemini API Call with Retry ---
+        async function callGeminiAPI(systemPrompt, userQuery) {
+            const apiKey = "AIzaSyA1jSZGDejFJPWrU8xHebnVvS-6q7sk7KE";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                tools: [{ "google_search": {} }],
+                systemInstruction: {
+                    parts: [{ text: systemPrompt }]
+                },
+            };
+
+            let retries = 3;
+            let delay = 1000;
+
+            while (retries > 0) {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) {
+                        const errorBody = await response.text();
+                        console.error("API Response Error Body:", errorBody);
+                        throw new Error(`API request failed with status ${response.status}. ${errorBody}`);
+                    }
+
+                    const result = await response.json();
+                    const candidate = result.candidates?.[0];
+
+                    if (candidate && candidate.content?.parts?.[0]?.text) {
+                        return { text: candidate.content.parts[0].text };
+                    } else if (result.promptFeedback?.blockReason) {
+                        throw new Error(`API blocked request: ${result.promptFeedback.blockReason}`);
+                    } else {
+                        throw new Error("Invalid API response structure. No text found.");
+                    }
+                } catch (error) {
+                    console.error("API Error:", error.message, "Retries left:", retries - 1);
+                    retries--;
+                    if (retries === 0) {
+                        throw error;
+                    }
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                    delay *= 2; // Exponential backoff
+                }
+            }
+        }
+        
+        // --- Helper: Gemini API Call for Specs (Page 2) ---
+        async function callGeminiForSpecs(category, url1, url2) {
+            const apiKey = ""; // Provided by the environment
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+
+            const systemPrompt = `You are an e-commerce category expert. Based on the product category and competitor URLs (if provided), list the 12 most important key specifications customers look for.
+-   Analyze the category and URLs to understand the product.
+-   You MUST return ONLY a valid JSON array of 12 strings.
+-   Do NOT include \`\`\`json or \`\`\` markers.
+-   Your entire response must be the JSON array itself.
+-   Example: ["Spec 1", "Spec 2", "Spec 3", "Spec 4", "Spec 5", "Spec 6", "Spec 7", "Spec 8", "Spec 9", "Spec 10", "Spec 11", "Spec 12"]`;
+            
+            const userQuery = `Category: ${category}\nCompetitor 1: ${url1}\nCompetitor 2: ${url2}`;
+
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                tools: [{ "google_search": {} }], // Enable Google Search for URL analysis
+                systemInstruction: {
+                    parts: [{ text: systemPrompt }]
+                }
+            };
+
+            // Implement retry logic
+            let retries = 3;
+            let delay = 1000;
+            while (retries > 0) {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) {
+                        const errorBody = await response.text();
+                        console.error("API Response Error Body (Specs):", errorBody);
+                        throw new Error(`API request for specs failed with status ${response.status}. ${errorBody}`);
+                    }
+
+                    const result = await response.json();
+                    const candidate = result.candidates?.[0];
+                    if (candidate && candidate.content?.parts?.[0]?.text) {
+                        // The response is a string, so we need to parse it as JSON
+                        // The AI might still include markdown, so let's clean it.
+                        let jsonString = candidate.content.parts[0].text
+                            .replace(/^```json\n/, '') // Remove prefix markdown
+                            .replace(/\n```$/, '')     // Remove suffix markdown
+                            .trim();
+                            
+                        return JSON.parse(jsonString);
+                    } else if (result.promptFeedback?.blockReason) {
+                        throw new Error(`API blocked request (specs): ${result.promptFeedback.blockReason}`);
+                    } else {
+                        throw new Error("Invalid API response structure for specs.");
+                    }
+                } catch (error) {
+                    console.error("API Error (specs):", error.message, "Retries left:", retries - 1);
+                    retries--;
+                    if (retries === 0) {
+                        throw error;
+                    }
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                    delay *= 2;
+                }
+            }
+        }
+    </script>
+</body>
+</html>
